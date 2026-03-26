@@ -106,7 +106,88 @@ document.addEventListener('DOMContentLoaded', () => {
     updateWhatsAppButtons();
     initCounters();
     initFAQ();
+    initWhatsAppPopup();
+    initScrollEffects();
 });
+
+// WhatsApp Popup
+function initWhatsAppPopup() {
+    const whatsappFloat = document.getElementById('whatsapp-float');
+    const whatsappPopup = document.getElementById('whatsapp-popup');
+    const whatsappClose = document.getElementById('whatsapp-close');
+    
+    if (whatsappFloat && whatsappPopup) {
+        whatsappFloat.addEventListener('click', (e) => {
+            e.preventDefault();
+            whatsappPopup.classList.toggle('active');
+        });
+        
+        if (whatsappClose) {
+            whatsappClose.addEventListener('click', (e) => {
+                e.stopPropagation();
+                whatsappPopup.classList.remove('active');
+            });
+        }
+        
+        // Close popup when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!whatsappPopup.contains(e.target) && !whatsappFloat.contains(e.target)) {
+                whatsappPopup.classList.remove('active');
+            }
+        });
+        
+        // Auto show popup after 5 seconds (first visit)
+        if (!sessionStorage.getItem('whatsappShown')) {
+            setTimeout(() => {
+                whatsappPopup.classList.add('active');
+                sessionStorage.setItem('whatsappShown', 'true');
+                
+                // Auto hide after 10 seconds
+                setTimeout(() => {
+                    whatsappPopup.classList.remove('active');
+                }, 10000);
+            }, 5000);
+        }
+    }
+}
+
+// Scroll Effects
+function initScrollEffects() {
+    const header = document.querySelector('header');
+    
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 100) {
+            header.classList.add('scrolled');
+        } else {
+            header.classList.remove('scrolled');
+        }
+    });
+    
+    // Scroll Reveal Animation
+    const revealElements = document.querySelectorAll('.service-card, .promo-card, .review-card, .why-card, .gallery-item, .area-item, .cert-item');
+    
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry, index) => {
+            if (entry.isIntersecting) {
+                setTimeout(() => {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }, index * 100);
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    });
+    
+    revealElements.forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px)';
+        el.style.transition = 'all 0.6s ease';
+        revealObserver.observe(el);
+    });
+}
 
 // Counter Animation for Stats
 function initCounters() {
